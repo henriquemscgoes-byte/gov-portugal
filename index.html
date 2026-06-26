@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>República Portuguesa — Sistema Integrado de Gestão</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f4f8; min-height: 100vh; }
+
+/* LOGIN */
+.login-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg, #e8f4fd 0%, #f0f4f8 100%); }
+.login-card { background: white; border-radius: 20px; padding: 2.5rem; width: 400px; box-shadow: 0 4px 24px rgba(56,132,190,0.12); }
+.login-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 2rem; }
+.login-logo-icon { width: 46px; height: 46px; background: #2980b9; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+.login-logo-icon svg { width: 26px; height: 26px; stroke: white; fill: none; stroke-width: 2; }
+.login-title { font-size: 17px; font-weight: 700; color: #1a3a5c; }
+.login-subtitle { font-size: 12px; color: #7a95a8; }
+.login-card h2 { font-size: 21px; color: #1a3a5c; margin-bottom: .4rem; font-weight: 700; }
+.login-card p { font-size: 13px; color: #7a95a8; margin-bottom: 1.6rem; }
+.field { margin-bottom: 1rem; }
+.field label { display: block; font-size: 12px; font-weight: 600; color: #4a6478; margin-bottom: 6px; }
+.field input, .field select { width: 100%; padding: 10px 14px; border: 1.5px solid #dce8f0; border-radius: 10px; font-size: 14px; color: #1a3a5c; background: #f7fbfe; transition: border .2s; outline: none; font-family: inherit; }
+.field input:focus, .field select:focus { border-color: #2980b9; background: white; }
+.btn-primary { width: 100%; padding: 12px; background: #2980b9; color: white; border: none; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .2s; }
+.btn-primary:hover { background: #1c6a99; }
+.login-roles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1.4rem; }
+.role-chip { padding: 9px 10px; border: 1.5px solid #dce8f0; border-radius: 10px; font-size: 12px; font-weight: 600; color: #4a6478; cursor: pointer; text-align: center; transition: all .2s; }
+.role-chip:hover { border-color: #2980b9; color: #2980b9; background: #f0f8ff; }
+.role-chip.active { border-color: #2980b9; color: white; background: #2980b9; }
+.demo-hint { font-size: 11px; color: #a0b8c8; margin-top: .8rem; text-align: center; }
+.loading-overlay { position: fixed; inset: 0; background: rgba(255,255,255,0.85); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; z-index: 9999; }
+.spinner { width: 36px; height: 36px; border: 3px solid #dce8f0; border-top-color: #2980b9; border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* APP */
+.app { display: flex; min-height: 100vh; }
+.sidebar { width: 235px; min-width: 235px; background: white; border-right: 1px solid #edf2f7; display: flex; flex-direction: column; padding: 1.2rem 0; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.sidebar-logo { display: flex; align-items: center; gap: 10px; padding: 0 1.2rem 1.2rem; border-bottom: 1px solid #f0f4f8; margin-bottom: .8rem; }
+.sidebar-logo-icon { width: 36px; height: 36px; background: #2980b9; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.sidebar-logo-icon svg { width: 20px; height: 20px; stroke: white; fill: none; stroke-width: 2; }
+.t1 { font-size: 13px; font-weight: 700; color: #1a3a5c; }
+.t2 { font-size: 10px; color: #7a95a8; }
+.sidebar-section { font-size: 10px; font-weight: 700; color: #b0c4d0; letter-spacing: 1px; text-transform: uppercase; padding: 8px 1.4rem 4px; }
+.sidebar-item { display: flex; align-items: center; gap: 10px; padding: 9px 1rem; cursor: pointer; font-size: 13px; color: #4a6478; font-weight: 500; margin: 1px 8px; border-radius: 9px; transition: all .15s; }
+.sidebar-item:hover { background: #f0f8ff; color: #2980b9; }
+.sidebar-item.active { background: #e8f4fd; color: #2980b9; font-weight: 600; }
+.sidebar-item svg { width: 17px; height: 17px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 2; }
+.sidebar-badge { margin-left: auto; background: #e8f4fd; color: #2980b9; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 20px; }
+.sidebar-badge.red { background: #fdecea; color: #c0392b; }
+.sidebar-footer { margin-top: auto; padding: 1rem 1.2rem 0; border-top: 1px solid #f0f4f8; }
+.user-chip { display: flex; align-items: center; gap: 9px; }
+.user-avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+.user-name { font-size: 12px; font-weight: 600; color: #1a3a5c; }
+.user-role-label { font-size: 10px; color: #7a95a8; }
+.logout-btn { margin-top: 8px; width: 100%; padding: 8px; background: #f0f4f8; border: none; border-radius: 8px; font-size: 12px; color: #7a95a8; cursor: pointer; font-weight: 600; transition: background .15s; }
+.logout-btn:hover { background: #fdecea; color: #c0392b; }
+
+/* MAIN */
+.main { flex: 1; overflow: auto; padding: 2rem 2.2rem; }
+.page-header { margin-bottom: 1.6rem; }
+.page-header h1 { font-size: 22px; font-weight: 700; color: #1a3a5c; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.page-header p { font-size: 13px; color: #7a95a8; margin-top: 4px; }
+.role-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+
+/* STATS */
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 1.8rem; }
+.stat-card { background: white; border-radius: 14px; padding: 1.2rem; border: 1px solid #edf2f7; }
+.stat-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+.stat-icon svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+.stat-label { font-size: 11px; font-weight: 600; color: #7a95a8; margin-bottom: 5px; letter-spacing: .3px; }
+.stat-value { font-size: 26px; font-weight: 700; color: #1a3a5c; }
+.stat-sub { font-size: 11px; color: #a0b8c8; margin-top: 3px; }
+
+/* CARDS */
+.card { background: white; border-radius: 14px; border: 1px solid #edf2f7; padding: 1.4rem; margin-bottom: 1.4rem; }
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.2rem; }
+.card-title { font-size: 15px; font-weight: 700; color: #1a3a5c; }
+.card-subtitle { font-size: 12px; color: #7a95a8; margin-top: 2px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+/* FORMS */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group.full { grid-column: 1/-1; }
+.form-group label { font-size: 12px; font-weight: 600; color: #4a6478; }
+.form-group input, .form-group select, .form-group textarea { padding: 9px 12px; border: 1.5px solid #dce8f0; border-radius: 9px; font-size: 13px; color: #1a3a5c; background: #f7fbfe; outline: none; transition: border .2s; font-family: inherit; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #2980b9; background: white; }
+.form-group textarea { resize: vertical; min-height: 80px; }
+.photo-upload { width: 100%; height: 130px; border: 2px dashed #dce8f0; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: all .2s; color: #a0b8c8; font-size: 12px; gap: 6px; }
+.photo-upload:hover { border-color: #2980b9; color: #2980b9; background: #f0f8ff; }
+.photo-upload svg { width: 30px; height: 30px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+.photo-preview { width: 100px; height: 130px; border-radius: 8px; object-fit: cover; border: 2px solid #dce8f0; display: block; }
+.form-actions { display: flex; justify-content: flex-end; margin-top: 1.4rem; gap: 8px; }
+.btn-submit { padding: 10px 22px; background: #2980b9; color: white; border: none; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .2s; }
+.btn-submit:hover { background: #1c6a99; }
+.btn-submit:disabled { background: #a0b8c8; cursor: not-allowed; }
+.btn-secondary { padding: 10px 22px; background: #f0f4f8; color: #4a6478; border: none; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.btn-sm { padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; border: none; }
+.btn-blue { background: #e8f4fd; color: #2980b9; }
+.btn-success-sm { background: #eafaf1; color: #1e8449; }
+.btn-danger-sm { background: #fdecea; color: #c0392b; }
+
+/* TABLE */
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 11px; font-weight: 700; color: #7a95a8; letter-spacing: .5px; padding: 8px 12px; border-bottom: 1px solid #f0f4f8; }
+td { padding: 10px 12px; font-size: 13px; color: #1a3a5c; border-bottom: 1px solid #f8fafc; vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #f7fbfe; }
+.status-pill { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+.s-pago, .s-ativo, .s-aprovado { background: #eafaf1; color: #1e8449; }
+.s-pendente, .s-em_analise { background: #fef9e7; color: #b7950b; }
+.s-cancelado, .s-inativo { background: #fdecea; color: #c0392b; }
+.s-valido { background: #e8f4fd; color: #2471a3; }
+
+/* ALERTS */
+.alert { padding: 12px 16px; border-radius: 10px; font-size: 13px; font-weight: 500; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+.alert svg { width: 16px; height: 16px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 2; }
+.alert-success { background: #eafaf1; color: #1e8449; border: 1px solid #a9dfbf; }
+.alert-error { background: #fdecea; color: #c0392b; border: 1px solid #f1948a; }
+.alert-info { background: #e8f4fd; color: #2471a3; border: 1px solid #aed6f1; }
+.empty-state { text-align: center; padding: 2.5rem; color: #a0b8c8; font-size: 13px; }
+
+/* DOC PREVIEW */
+.doc-card { background: white; border: 2px solid #dce8f0; border-radius: 14px; padding: 1.4rem; max-width: 380px; }
+.doc-header { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 3px solid #2980b9; }
+.doc-flag { font-size: 24px; }
+.doc-type-label { font-size: 13px; font-weight: 800; color: #1a3a5c; }
+.doc-country { font-size: 10px; color: #7a95a8; letter-spacing: .5px; }
+.doc-body { display: flex; gap: 14px; }
+.doc-photo-box { width: 85px; height: 105px; border-radius: 8px; border: 1px solid #dce8f0; background: #f0f4f8; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
+.doc-photo-box img { width: 100%; height: 100%; object-fit: cover; }
+.doc-photo-box svg { width: 38px; height: 38px; stroke: #c0d0dc; fill: none; stroke-width: 1.5; }
+.doc-info { flex: 1; }
+.doc-field { margin-bottom: 8px; }
+.doc-field-label { font-size: 9px; font-weight: 700; color: #7a95a8; letter-spacing: 1px; text-transform: uppercase; }
+.doc-field-value { font-size: 14px; font-weight: 600; color: #1a3a5c; }
+.doc-number { font-size: 11px; font-family: monospace; color: #2980b9; font-weight: 700; margin-top: .5rem; background: #e8f4fd; padding: 4px 8px; border-radius: 6px; display: inline-block; }
+
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loadingOverlay" class="loading-overlay">
+  <div class="spinner"></div>
+  <div style="font-size:13px;color:#4a6478;font-weight:600">A ligar ao servidor...</div>
+</div>
+
+<!-- LOGIN -->
+<div id="loginScreen" class="login-screen hidden">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <div>
+        <div class="login-title">República de Portugal</div>
+        <div class="login-subtitle">Sistema Integrado de Gestão</div>
+      </div>
+    </div>
+    <h2>Entrar no sistema</h2>
+    <p>Selecione o tipo de acesso e introduza as suas credenciais.</p>
+    <div>
+      <div style="font-size:11px;font-weight:700;color:#4a6478;margin-bottom:8px;">TIPO DE ACESSO</div>
+      <div class="login-roles">
+        <div class="role-chip" onclick="selectRole('admin')" id="chip-admin">⚙️ Administrador</div>
+        <div class="role-chip" onclick="selectRole('governo')" id="chip-governo">🏛️ Governo</div>
+        <div class="role-chip" onclick="selectRole('policia')" id="chip-policia">🚔 Polícia</div>
+        <div class="role-chip active" onclick="selectRole('cidadao')" id="chip-cidadao">👤 Cidadão</div>
+      </div>
+    </div>
+    <div class="field" style="margin-top:1rem">
+      <label>Utilizador</label>
+      <input type="text" id="loginUser" placeholder="nome.apelido">
+    </div>
+    <div class="field">
+      <label>Palavra-passe</label>
+      <input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div id="loginAlert"></div>
+    <button class="btn-primary" id="loginBtn" onclick="doLogin()">Entrar</button>
+    <div class="demo-hint">Demo: qualquer palavra-passe funciona · dados partilhados em tempo real</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appScreen" class="app hidden">
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <div><div class="t1">Gov. Portugal</div><div class="t2">Acesso restrito</div></div>
+    </div>
+    <div id="sidebarMenu"></div>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar" id="userAvatar"></div>
+        <div>
+          <div class="user-name" id="userName"></div>
+          <div class="user-role-label" id="userRoleEl"></div>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">Terminar sessão</button>
+    </div>
+  </nav>
+  <main class="main" id="mainContent"></main>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// ── FIREBASE CONFIG ──────────────────────────────────────
+const firebaseConfig = {
+  apiKey: "AIzaSyAINZKLmC_c0IpapPFVK3gWPe1D0e_3VA",
+  authDomain: "gov-portugal-22804.firebaseapp.com",
+  projectId: "gov-portugal-22804",
+  storageBucket: "gov-portugal-22804.firebasestorage.app",
+  messagingSenderId: "654396072343",
+  appId: "1:654396072343:web:f964ff8982a1e0258ae4d2",
+  measurementId: "G-EPGW236LMV"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// ── STATE ────────────────────────────────────────────────
+let currentRole = 'cidadao';
+let currentPage = null;
+let currentPhotoData = null;
+let DB = { multas: [], matriculas: [], bilhetes: [], utilizadores: [] };
+
+const ROLE_META = {
+  admin:   { label: 'Administrador', color: '#7d3c98', bg: '#f4ecf7', initials: 'AS', name: 'Administrador' },
+  governo: { label: 'Governo',       color: '#1a5276', bg: '#d6eaf8', initials: 'MG', name: 'Min. Governo' },
+  policia: { label: 'Polícia / PSP', color: '#1e8449', bg: '#eafaf1', initials: 'AG', name: 'Agente PSP' },
+  cidadao: { label: 'Cidadão',       color: '#b7950b', bg: '#fef9e7', initials: 'CI', name: 'Cidadão' },
+};
+
+// ── FIRESTORE HELPERS ────────────────────────────────────
+async function fsAdd(col, data) {
+  data.criadoEm = new Date().toISOString();
+  return await addDoc(collection(db, col), data);
+}
+async function fsGet(col) {
+  const snap = await getDocs(collection(db, col));
+  return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+}
+async function fsUpdate(col, id, data) {
+  await updateDoc(doc(db, col, id), data);
+}
+
+async function loadAll() {
+  const [m, mat, b, u] = await Promise.all([
+    fsGet('multas'), fsGet('matriculas'), fsGet('bilhetes'), fsGet('utilizadores')
+  ]);
+  DB.multas = m;
+  DB.matriculas = mat;
+  DB.bilhetes = b;
+  DB.utilizadores = u;
+}
+
+// ── AUTH ─────────────────────────────────────────────────
+function selectRole(role) {
+  currentRole = role;
+  document.querySelectorAll('.role-chip').forEach(c => c.classList.remove('active'));
+  document.getElementById('chip-' + role).classList.add('active');
+}
+
+window.selectRole = selectRole;
+
+async function doLogin() {
+  const user = document.getElementById('loginUser').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  if (!user) { showLoginAlert('Introduza o nome de utilizador.'); return; }
+  if (!pass)  { showLoginAlert('Introduza a palavra-passe.'); return; }
+  setLoading(true);
+  await loadAll();
+  setLoading(false);
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('appScreen').classList.remove('hidden');
+  buildSidebar(user);
+  navigateTo('dashboard');
+}
+
+async function doLogout() {
+  document.getElementById('appScreen').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+}
+
+window.doLogin = doLogin;
+window.doLogout = doLogout;
+
+function showLoginAlert(msg) {
+  document.getElementById('loginAlert').innerHTML = `<div class="alert alert-error" style="margin-top:.8rem"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>${msg}</div>`;
+}
+
+function setLoading(on) {
+  document.getElementById('loadingOverlay').style.display = on ? 'flex' : 'none';
+}
+
+// ── SIDEBAR ──────────────────────────────────────────────
+function buildSidebar(username) {
+  const meta = ROLE_META[currentRole];
+  const av = document.getElementById('userAvatar');
+  av.textContent = meta.initials;
+  av.style.background = meta.bg;
+  av.style.color = meta.color;
+  document.getElementById('userName').textContent = username || meta.name;
+  document.getElementById('userRoleEl').textContent = meta.label;
+
+  const menus = {
+    admin: [
+      { section: 'Visão Geral', items: [
+        { id: 'dashboard', label: 'Painel', icon: 'grid' },
+        { id: 'utilizadores', label: 'Utilizadores', icon: 'users' },
+      ]},
+      { section: 'Gestão', items: [
+        { id: 'multas', label: 'Multas', icon: 'file-text', badgeFn: () => DB.multas.filter(m=>m.status==='pendente').length, badgeClass: 'red' },
+        { id: 'matriculas', label: 'Matrículas', icon: 'truck', badgeFn: () => DB.matriculas.length },
+        { id: 'bilhetes', label: 'Bilhetes de Identidade', icon: 'credit-card', badgeFn: () => DB.bilhetes.length },
+      ]},
+      { section: 'Sistema', items: [
+        { id: 'relatorios', label: 'Relatórios', icon: 'bar-chart' },
+        { id: 'configuracoes', label: 'Configurações', icon: 'settings' },
+      ]}
+    ],
+    governo: [
+      { section: 'Visão Geral', items: [
+        { id: 'dashboard', label: 'Painel Governo', icon: 'grid' },
+      ]},
+      { section: 'Documentos', items: [
+        { id: 'bilhetes', label: 'Bilhetes de Identidade', icon: 'credit-card', badgeFn: () => DB.bilhetes.length },
+        { id: 'matriculas', label: 'Matrículas', icon: 'truck', badgeFn: () => DB.matriculas.length },
+      ]},
+      { section: 'Análise', items: [
+        { id: 'relatorios', label: 'Estatísticas', icon: 'bar-chart' },
+      ]}
+    ],
+    policia: [
+      { section: 'Operações', items: [
+        { id: 'dashboard', label: 'Painel Polícia', icon: 'grid' },
+        { id: 'emitir_multa', label: 'Emitir Multa', icon: 'file-text' },
+      ]},
+      { section: 'Consultas', items: [
+        { id: 'multas', label: 'Histórico Multas', icon: 'list', badgeFn: () => DB.multas.filter(m=>m.status==='pendente').length, badgeClass: 'red' },
+        { id: 'matriculas', label: 'Consultar Matrículas', icon: 'truck' },
+      ]}
+    ],
+    cidadao: [
+      { section: 'Os meus documentos', items: [
+        { id: 'dashboard', label: 'Início', icon: 'grid' },
+        { id: 'meu_bi', label: 'Bilhete de Identidade', icon: 'credit-card' },
+        { id: 'minhas_multas', label: 'As minhas multas', icon: 'file-text' },
+        { id: 'minha_matricula', label: 'Os meus veículos', icon: 'truck' },
+      ]},
+      { section: 'Pedidos', items: [
+        { id: 'novo_bi', label: 'Pedir novo BI', icon: 'plus-circle' },
+        { id: 'nova_matricula', label: 'Registar veículo', icon: 'plus-circle' },
+      ]}
+    ]
+  };
+
+  const ICONS = {
+    grid: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
+    users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    'file-text': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+    truck: '<rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v3h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
+    'credit-card': '<rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="9" cy="11" r="3"/><path d="M15 8h2M15 11h2M15 14h2"/>',
+    'bar-chart': '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>',
+    list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
+    'plus-circle': '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>',
+  };
+
+  let html = '';
+  (menus[currentRole] || []).forEach(section => {
+    html += `<div class="sidebar-section">${section.section}</div>`;
+    section.items.forEach(item => {
+      const count = item.badgeFn ? item.badgeFn() : null;
+      const badge = count != null ? `<span class="sidebar-badge ${item.badgeClass||''}">${count}</span>` : '';
+      const icon = ICONS[item.icon] || '';
+      html += `<div class="sidebar-item" id="nav-${item.id}" onclick="navigateTo('${item.id}')"><svg viewBox="0 0 24 24">${icon}</svg><span>${item.label}</span>${badge}</div>`;
+    });
+  });
+  document.getElementById('sidebarMenu').innerHTML = html;
+}
+
+// ── NAVIGATE ─────────────────────────────────────────────
+async function navigateTo(page) {
+  currentPage = page;
+  currentPhotoData = null;
+  setLoading(true);
+  await loadAll();
+  setLoading(false);
+  document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+  const nav = document.getElementById('nav-' + page);
+  if (nav) nav.classList.add('active');
+  const pages = {
+    dashboard: renderDashboard,
+    multas: renderMultas,
+    matriculas: renderMatriculas,
+    bilhetes: renderBilhetes,
+    utilizadores: renderUtilizadores,
+    relatorios: renderRelatorios,
+    configuracoes: renderConfiguracoes,
+    emitir_multa: renderEmitirMulta,
+    meu_bi: renderMeuBI,
+    minhas_multas: renderMinhasMultas,
+    minha_matricula: renderMinhaMatricula,
+    novo_bi: renderNovoPedidoBI,
+    nova_matricula: renderNovoPedidoMatricula,
+  };
+  document.getElementById('mainContent').innerHTML = (pages[page] || renderDashboard)();
+  setupPhotoUpload();
+}
+
+window.navigateTo = navigateTo;
+
+// ── HELPERS ──────────────────────────────────────────────
+function roleBadge() {
+  const m = ROLE_META[currentRole];
+  return `<span class="role-badge" style="background:${m.bg};color:${m.color}">${m.label}</span>`;
+}
+function today() { return new Date().toISOString().split('T')[0]; }
+function genId(prefix, arr) { return prefix + String(arr.length + 1).padStart(3,'0'); }
+function showAlert(id, type, msg) {
+  const el = document.getElementById(id); if (!el) return;
+  const icons = { success: '<polyline points="20,6 9,17 4,12"/>', error: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>', info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>' };
+  el.innerHTML = `<div class="alert alert-${type}" style="margin-top:10px"><svg viewBox="0 0 24 24">${icons[type]||''}</svg>${msg}</div>`;
+  setTimeout(() => { if (el) el.innerHTML = ''; }, 5000);
+}
+function setupPhotoUpload() {
+  const input = document.getElementById('foto_input');
+  const drop = document.getElementById('photo_drop');
+  const preview = document.getElementById('foto_preview');
+  if (!input) return;
+  input.onchange = e => {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      currentPhotoData = ev.target.result;
+      if (drop) drop.classList.add('hidden');
+      if (preview) { preview.src = currentPhotoData; preview.classList.remove('hidden'); }
+    };
+    reader.readAsDataURL(file);
+  };
+}
+
+// ── DASHBOARD ────────────────────────────────────────────
+function renderDashboard() {
+  const pendentes = DB.multas.filter(m => m.status === 'pendente').length;
+  const valorTotal = DB.multas.reduce((s, m) => s + (m.valor || 0), 0);
+
+  if (currentRole === 'policia') return `
+    <div class="page-header"><h1>Painel Polícia ${roleBadge()}</h1><p>PSP — Polícia de Segurança Pública · ${today()}</p></div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon" style="background:#fdecea"><svg viewBox="0 0 24 24" stroke="#c0392b"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg></div><div class="stat-label">MULTAS EMITIDAS</div><div class="stat-value">${DB.multas.length}</div><div class="stat-sub">total no sistema</div></div>
+      <div class="stat-card"><div class="stat-icon" style="background:#fef9e7"><svg viewBox="0 0 24 24" stroke="#b7950b"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div><div class="stat-label">PENDENTES</div><div class="stat-value">${pendentes}</div><div class="stat-sub">por cobrar</div></div>
+      <div class="stat-card"><div class="stat-icon" style="background:#eafaf1"><svg viewBox="0 0 24 24" stroke="#1e8449"><polyline points="20,6 9,17 4,12"/></svg></div><div class="stat-label">PAGAS</div><div class="stat-value">${DB.multas.length - pendentes}</div><div class="stat-sub">liquidadas</div></div>
+      <div class="stat-card"><div class="stat-icon" style="background:#e8f4fd"><svg viewBox="0 0 24 24" stroke="#2980b9"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="stat-label">VALOR TOTAL</div><div class="stat-value">€${valorTotal}</div><div class="stat-sub">em coimas</div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Ação rápida</div></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn-submit" onclick="navigateTo('emitir_multa')">+ Emitir nova multa</button>
+        <button class="btn-secondary" onclick="navigateTo('matriculas')">Consultar matrícula</button>
+        <button class="btn-secondary" onclick="navigateTo('multas')">Ver histórico</button>
+      </div>
+    </div>`;
+
+  if (currentRole === 'cidadao') return `
+    <div class="page-header"><h1>Portal do Cidadão ${roleBadge()}</h1><p>Bem-vindo ao Sistema Integrado de Gestão</p></div>
+    <div class="alert alert-info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>Consulte os seus documentos e multas em tempo real.</div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">BILHETES EMITIDOS</div><div class="stat-value">${DB.bilhetes.length}</div></div>
+      <div class="stat-card"><div class="stat-label">MATRÍCULAS</div><div class="stat-value">${DB.matriculas.length}</div></div>
+      <div class="stat-card"><div class="stat-label">MULTAS NO SISTEMA</div><div class="stat-value">${DB.multas.length}</div></div>
+      <div class="stat-card"><div class="stat-label">MULTAS PENDENTES</div><div class="stat-value" style="color:#b7950b">${pendentes}</div></div>
+    </div>`;
+
+  return `
+    <div class="page-header"><h1>Painel de Controlo ${roleBadge()}</h1><p>Visão geral do sistema · ${today()}</p></div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon" style="background:#fdecea"><svg viewBox="0 0 24 24" stroke="#c0392b"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div><div class="stat-label">MULTAS PENDENTES</div><div class="stat-value">${pendentes}</div><div class="stat-sub">de ${DB.multas.length} totais</div></div>
+      <div class="stat-card"><div class="stat-icon" style="background:#e8f4fd"><svg viewBox="0 0 24 24" stroke="#2980b9"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="stat-label">RECEITA TOTAL</div><div class="stat-value">€${valorTotal}</div><div class="stat-sub">em coimas</div></div>
+      <div class="stat-card"><div class="stat-icon" style="background:#eafaf1"><svg viewBox="0 0 24 24" stroke="#1e8449"><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v3h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div><div class="stat-label">MATRÍCULAS</div><div class="stat-value">${DB.matriculas.length}</div><div class="stat-sub">registadas</div></div>
+      <div class="stat-card"><div class="stat-icon" style="background:#f4ecf7"><svg viewBox="0 0 24 24" stroke="#7d3c98"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="9" cy="11" r="3"/></svg></div><div class="stat-label">BILHETES EMITIDOS</div><div class="stat-value">${DB.bilhetes.length}</div><div class="stat-sub">documentos ativos</div></div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Multas recentes</div><button class="btn-sm btn-blue" onclick="navigateTo('multas')">Ver todas</button></div>
+        ${DB.multas.length === 0 ? '<div class="empty-state">Nenhuma multa registada.</div>' : `
+        <table><thead><tr><th>Matrícula</th><th>Tipo</th><th>Valor</th><th>Estado</th></tr></thead><tbody>
+        ${DB.multas.slice(-4).reverse().map(m=>`<tr>
+          <td style="font-family:monospace;font-weight:700">${m.matricula}</td>
+          <td>${m.tipo}</td>
+          <td><strong>€${m.valor}</strong></td>
+          <td><span class="status-pill s-${m.status}">${m.status}</span></td>
+        </tr>`).join('')}</tbody></table>`}
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Ações rápidas</div></div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn-submit" onclick="navigateTo('bilhetes')" style="text-align:left">+ Emitir Bilhete de Identidade</button>
+          <button class="btn-secondary" onclick="navigateTo('matriculas')" style="text-align:left">+ Registar Matrícula</button>
+          <button class="btn-secondary" onclick="navigateTo('multas')" style="text-align:left">Ver multas pendentes (${pendentes})</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── MULTAS ───────────────────────────────────────────────
+function renderMultas() {
+  const canEdit = currentRole === 'admin' || currentRole === 'policia';
+  return `
+    <div class="page-header"><h1>Gestão de Multas ${roleBadge()}</h1><p>${DB.multas.length} multas registadas no sistema</p></div>
+    ${canEdit ? `<div class="card">
+      <div class="card-header"><div class="card-title">Emitir nova multa</div></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Matrícula *</label><input type="text" id="m_mat" placeholder="AA-00-BB"></div>
+        <div class="form-group"><label>Nome do condutor *</label><input type="text" id="m_con" placeholder="Nome completo"></div>
+        <div class="form-group"><label>Tipo de infração</label><select id="m_tipo"><option>Excesso de velocidade</option><option>Estacionamento proibido</option><option>Semáforo vermelho</option><option>Uso do telemóvel</option><option>Sem cinto de segurança</option><option>Condução sob álcool</option><option>Outra infração</option></select></div>
+        <div class="form-group"><label>Valor (€) *</label><input type="number" id="m_val" placeholder="150" min="1"></div>
+        <div class="form-group full"><label>Local da infração</label><input type="text" id="m_local" placeholder="Av. da Liberdade, Lisboa"></div>
+      </div>
+      <div id="m_alert"></div>
+      <div class="form-actions"><button class="btn-secondary" onclick="navigateTo('multas')">Limpar</button><button class="btn-submit" id="m_btn" onclick="emitirMulta()">Emitir multa</button></div>
+    </div>` : ''}
+    <div class="card">
+      <div class="card-header"><div class="card-title">Multas registadas</div></div>
+      ${DB.multas.length === 0 ? '<div class="empty-state">Nenhuma multa registada ainda.</div>' : `
+      <table>
+        <thead><tr><th>Matrícula</th><th>Condutor</th><th>Infração</th><th>Valor</th><th>Data</th><th>Estado</th>${canEdit?'<th></th>':''}</tr></thead>
+        <tbody>${DB.multas.slice().reverse().map(m=>`<tr>
+          <td style="font-family:monospace;font-weight:800;color:#2980b9">${m.matricula}</td>
+          <td>${m.condutor}</td><td>${m.tipo}</td>
+          <td><strong>€${m.valor}</strong></td>
+          <td style="color:#7a95a8;font-size:12px">${(m.data||'').substring(0,10)}</td>
+          <td><span class="status-pill s-${m.status}">${m.status}</span></td>
+          ${canEdit ? `<td>${m.status==='pendente'?`<button class="btn-sm btn-success-sm" onclick="pagarMulta('${m.id}')">Pagar</button>`:'—'}</td>` : ''}
+        </tr>`).join('')}</tbody>
+      </table>`}
+    </div>`;
+}
+
+async function emitirMulta() {
+  const mat = document.getElementById('m_mat').value.trim();
+  const con = document.getElementById('m_con').value.trim();
+  const tipo = document.getElementById('m_tipo').value;
+  const val = parseInt(document.getElementById('m_val').value);
+  const local = document.getElementById('m_local').value.trim();
+  if (!mat || !con || !val) { showAlert('m_alert', 'error', 'Preencha os campos obrigatórios (*)'); return; }
+  const btn = document.getElementById('m_btn'); btn.disabled = true; btn.textContent = 'A registar...';
+  await fsAdd('multas', { matricula: mat.toUpperCase(), condutor: con, tipo, valor: val, local, data: today(), status: 'pendente', agente: currentRole });
+  showAlert('m_alert', 'success', 'Multa registada com sucesso!');
+  setTimeout(() => navigateTo('multas'), 1200);
+}
+
+async function pagarMulta(id) {
+  setLoading(true);
+  await fsUpdate('multas', id, { status: 'pago' });
+  await navigateTo('multas');
+}
+
+window.emitirMulta = emitirMulta;
+window.pagarMulta = pagarMulta;
+
+// ── MATRÍCULAS ───────────────────────────────────────────
+function renderMatriculas() {
+  const canEdit = currentRole === 'admin' || currentRole === 'governo';
+  return `
+    <div class="page-header"><h1>Registo de Matrículas ${roleBadge()}</h1><p>${DB.matriculas.length} veículos registados</p></div>
+    ${canEdit ? `<div class="card">
+      <div class="card-header"><div class="card-title">Registar novo veículo</div></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Matrícula *</label><input type="text" id="mat_m" placeholder="AB-12-CD"></div>
+        <div class="form-group"><label>NIF do proprietário *</label><input type="text" id="mat_nif" placeholder="123456789"></div>
+        <div class="form-group"><label>Nome do proprietário *</label><input type="text" id="mat_prop" placeholder="Nome completo"></div>
+        <div class="form-group"><label>Marca *</label><input type="text" id="mat_marca" placeholder="Volkswagen"></div>
+        <div class="form-group"><label>Modelo</label><input type="text" id="mat_modelo" placeholder="Golf"></div>
+        <div class="form-group"><label>Ano</label><input type="number" id="mat_ano" placeholder="2024"></div>
+        <div class="form-group"><label>Cor</label><input type="text" id="mat_cor" placeholder="Azul"></div>
+        <div class="form-group"><label>Tipo</label><select id="mat_tipo"><option>Ligeiro de passageiros</option><option>Pesado de mercadorias</option><option>Motociclo</option><option>Ciclomotor</option></select></div>
+      </div>
+      <div id="mat_alert"></div>
+      <div class="form-actions"><button class="btn-secondary" onclick="navigateTo('matriculas')">Limpar</button><button class="btn-submit" id="mat_btn" onclick="registarMatricula()">Registar veículo</button></div>
+    </div>` : ''}
+    <div class="card">
+      <div class="card-header"><div class="card-title">Veículos registados</div></div>
+      ${DB.matriculas.length === 0 ? '<div class="empty-state">Nenhum veículo registado ainda.</div>' : `
+      <table>
+        <thead><tr><th>Matrícula</th><th>Proprietário</th><th>NIF</th><th>Veículo</th><th>Ano</th><th>Cor</th><th>Estado</th></tr></thead>
+        <tbody>${DB.matriculas.slice().reverse().map(m=>`<tr>
+          <td style="font-family:monospace;font-weight:800;color:#2980b9;font-size:14px;letter-spacing:1px">${m.matricula}</td>
+          <td>${m.proprietario}</td>
+          <td style="font-family:monospace;color:#7a95a8;font-size:12px">${m.nif}</td>
+          <td>${m.marca||''} ${m.modelo||''}</td>
+          <td>${m.ano||''}</td><td>${m.cor||''}</td>
+          <td><span class="status-pill s-ativo">ativo</span></td>
+        </tr>`).join('')}</tbody>
+      </table>`}
+    </div>`;
+}
+
+async function registarMatricula() {
+  const mat = document.getElementById('mat_m').value.trim();
+  const nif = document.getElementById('mat_nif').value.trim();
+  const prop = document.getElementById('mat_prop').value.trim();
+  const marca = document.getElementById('mat_marca').value.trim();
+  if (!mat || !nif || !prop || !marca) { showAlert('mat_alert', 'error', 'Preencha os campos obrigatórios (*)'); return; }
+  const btn = document.getElementById('mat_btn'); btn.disabled = true; btn.textContent = 'A registar...';
+  await fsAdd('matriculas', {
+    matricula: mat.toUpperCase(), nif, proprietario: prop, marca,
+    modelo: document.getElementById('mat_modelo').value,
+    ano: parseInt(document.getElementById('mat_ano').value) || new Date().getFullYear(),
+    cor: document.getElementById('mat_cor').value,
+    tipo: document.getElementById('mat_tipo').value,
+    status: 'ativo'
+  });
+  showAlert('mat_alert', 'success', 'Matrícula registada com sucesso!');
+  setTimeout(() => navigateTo('matriculas'), 1200);
+}
+
+window.registarMatricula = registarMatricula;
+
+// ── BILHETES ─────────────────────────────────────────────
+function renderBilhetes() {
+  const canEdit = currentRole === 'admin' || currentRole === 'governo';
+  return `
+    <div class="page-header"><h1>Bilhetes de Identidade ${roleBadge()}</h1><p>${DB.bilhetes.length} documentos emitidos</p></div>
+    ${canEdit ? `<div class="card">
+      <div class="card-header"><div class="card-title">Emitir novo Bilhete de Identidade</div></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Nome *</label><input type="text" id="bi_nome" placeholder="Nome"></div>
+        <div class="form-group"><label>Apelido *</label><input type="text" id="bi_apelido" placeholder="Apelido"></div>
+        <div class="form-group"><label>Idade *</label><input type="number" id="bi_idade" placeholder="25" min="0" max="120"></div>
+        <div class="form-group"><label>Nacionalidade</label><select id="bi_nac"><option>Portuguesa</option><option>Brasileira</option><option>Espanhola</option><option>Francesa</option><option>Britânica</option><option>Angolana</option><option>Moçambicana</option><option>Cabo-verdiana</option><option>Outra</option></select></div>
+        <div class="form-group"><label>NIF *</label><input type="text" id="bi_nif" placeholder="123456789" maxlength="9"></div>
+        <div class="form-group"><label>Morada</label><input type="text" id="bi_morada" placeholder="Rua, nº, Cidade"></div>
+        <div class="form-group full">
+          <label>Fotografia</label>
+          <div style="display:flex;align-items:flex-start;gap:14px">
+            <div>
+              <div id="photo_drop" class="photo-upload" style="width:110px;height:130px" onclick="document.getElementById('foto_input').click()">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/></svg>
+                <span style="font-size:11px;text-align:center">Carregar foto</span>
+              </div>
+              <img id="foto_preview" class="hidden photo-preview" alt="Foto">
+            </div>
+            <div style="font-size:12px;color:#a0b8c8;padding-top:.5rem">JPG ou PNG<br>Máx. 2MB<br><br>A foto aparecerá<br>no documento.</div>
+          </div>
+          <input type="file" id="foto_input" accept="image/*" style="display:none">
+        </div>
+      </div>
+      <div id="bi_alert"></div>
+      <div class="form-actions"><button class="btn-secondary" onclick="navigateTo('bilhetes')">Limpar</button><button class="btn-submit" id="bi_btn" onclick="emitirBI()">Emitir documento</button></div>
+    </div>` : ''}
+    <div class="card">
+      <div class="card-header"><div class="card-title">Documentos emitidos</div></div>
+      ${DB.bilhetes.length === 0 ? '<div class="empty-state">Nenhum bilhete emitido ainda.</div>' : `
+      <table>
+        <thead><tr><th>Nº Doc.</th><th>Nome</th><th>Apelido</th><th>Idade</th><th>Nacionalidade</th><th>NIF</th><th>Emissão</th><th>Validade</th><th>Estado</th></tr></thead>
+        <tbody>${DB.bilhetes.slice().reverse().map(b=>`<tr>
+          <td style="font-family:monospace;font-size:11px;color:#2980b9;font-weight:700">${b.numDoc||b.id.substring(0,8)}</td>
+          <td>${b.nome}</td><td>${b.apelido}</td><td>${b.idade}</td><td>${b.nacionalidade}</td>
+          <td style="font-family:monospace;font-size:12px;color:#7a95a8">${b.nif}</td>
+          <td style="color:#7a95a8;font-size:12px">${(b.emissao||'').substring(0,10)}</td>
+          <td style="color:#7a95a8;font-size:12px">${(b.validade||'').substring(0,10)}</td>
+          <td><span class="status-pill s-ativo">ativo</span></td>
+        </tr>`).join('')}</tbody>
+      </table>`}
+    </div>`;
+}
+
+async function emitirBI() {
+  const nome = document.getElementById('bi_nome').value.trim();
+  const apelido = document.getElementById('bi_apelido').value.trim();
+  const idade = parseInt(document.getElementById('bi_idade').value);
+  const nif = document.getElementById('bi_nif').value.trim();
+  if (!nome || !apelido || !idade || !nif) { showAlert('bi_alert', 'error', 'Preencha os campos obrigatórios (*)'); return; }
+  const btn = document.getElementById('bi_btn'); btn.disabled = true; btn.textContent = 'A emitir...';
+  const hoje = new Date();
+  const val = new Date(hoje); val.setFullYear(val.getFullYear() + 10);
+  const numDoc = 'BI-' + Date.now().toString().slice(-8);
+  await fsAdd('bilhetes', {
+    numDoc, nome, apelido, idade,
+    nacionalidade: document.getElementById('bi_nac').value,
+    nif,
+    morada: document.getElementById('bi_morada').value,
+    foto: currentPhotoData || null,
+    emissao: hoje.toISOString().split('T')[0],
+    validade: val.toISOString().split('T')[0],
+    status: 'ativo'
+  });
+  showAlert('bi_alert', 'success', 'Bilhete de Identidade emitido! Nº ' + numDoc);
+  setTimeout(() => navigateTo('bilhetes'), 1400);
+}
+
+window.emitirBI = emitirBI;
+
+// ── UTILIZADORES ─────────────────────────────────────────
+function renderUtilizadores() {
+  return `
+    <div class="page-header"><h1>Gestão de Utilizadores ${roleBadge()}</h1><p>${DB.utilizadores.length} contas registadas</p></div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Nova conta</div></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Nome *</label><input type="text" id="u_nome" placeholder="Nome completo"></div>
+        <div class="form-group"><label>Username *</label><input type="text" id="u_user" placeholder="nome.apelido"></div>
+        <div class="form-group"><label>Email *</label><input type="email" id="u_email" placeholder="email@gov.pt"></div>
+        <div class="form-group"><label>Papel</label><select id="u_role"><option value="governo">Governo</option><option value="policia">Polícia</option><option value="cidadao">Cidadão</option></select></div>
+      </div>
+      <div id="u_alert"></div>
+      <div class="form-actions"><button class="btn-submit" id="u_btn" onclick="criarUtilizador()">Criar conta</button></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Utilizadores registados</div></div>
+      ${DB.utilizadores.length === 0 ? '<div class="empty-state">Nenhum utilizador registado ainda.</div>' : `
+      <table>
+        <thead><tr><th>Nome</th><th>Username</th><th>Email</th><th>Papel</th><th>Data</th></tr></thead>
+        <tbody>${DB.utilizadores.slice().reverse().map(u=>{
+          const m = ROLE_META[u.role] || ROLE_META.cidadao;
+          return `<tr>
+            <td>${u.nome}</td>
+            <td style="font-family:monospace;color:#7a95a8">${u.username}</td>
+            <td style="color:#7a95a8">${u.email}</td>
+            <td><span class="role-badge" style="background:${m.bg};color:${m.color}">${m.label}</span></td>
+            <td style="color:#7a95a8;font-size:12px">${(u.criadoEm||'').substring(0,10)}</td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table>`}
+    </div>`;
+}
+
+async function criarUtilizador() {
+  const nome = document.getElementById('u_nome').value.trim();
+  const username = document.getElementById('u_user').value.trim();
+  const email = document.getElementById('u_email').value.trim();
+  const role = document.getElementById('u_role').value;
+  if (!nome || !username || !email) { showAlert('u_alert', 'error', 'Preencha todos os campos.'); return; }
+  const btn = document.getElementById('u_btn'); btn.disabled = true; btn.textContent = 'A criar...';
+  await fsAdd('utilizadores', { nome, username, email, role, status: 'ativo' });
+  showAlert('u_alert', 'success', 'Utilizador criado com sucesso!');
+  setTimeout(() => navigateTo('utilizadores'), 1200);
+}
+
+window.criarUtilizador = criarUtilizador;
+
+// ── RELATÓRIOS ───────────────────────────────────────────
+function renderRelatorios() {
+  const pendentes = DB.multas.filter(m => m.status === 'pendente').length;
+  const pagas = DB.multas.filter(m => m.status === 'pago').length;
+  const total = DB.multas.reduce((s,m) => s + (m.valor||0), 0);
+  const taxa = DB.multas.length ? Math.round(pagas / DB.multas.length * 100) : 0;
+  return `
+    <div class="page-header"><h1>Relatórios e Estatísticas ${roleBadge()}</h1><p>Dados em tempo real · ${today()}</p></div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">TOTAL MULTAS</div><div class="stat-value">${DB.multas.length}</div></div>
+      <div class="stat-card"><div class="stat-label">PENDENTES</div><div class="stat-value" style="color:#b7950b">${pendentes}</div></div>
+      <div class="stat-card"><div class="stat-label">PAGAS</div><div class="stat-value" style="color:#1e8449">${pagas}</div></div>
+      <div class="stat-card"><div class="stat-label">RECEITA</div><div class="stat-value" style="color:#2980b9">€${total}</div></div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">BILHETES EMITIDOS</div><div class="stat-value">${DB.bilhetes.length}</div></div>
+      <div class="stat-card"><div class="stat-label">MATRÍCULAS</div><div class="stat-value">${DB.matriculas.length}</div></div>
+      <div class="stat-card"><div class="stat-label">UTILIZADORES</div><div class="stat-value">${DB.utilizadores.length}</div></div>
+      <div class="stat-card"><div class="stat-label">TAXA DE COBRANÇA</div><div class="stat-value">${taxa}%</div></div>
+    </div>`;
+}
+
+// ── CONFIGS ──────────────────────────────────────────────
+function renderConfiguracoes() {
+  return `
+    <div class="page-header"><h1>Configurações do Sistema ${roleBadge()}</h1></div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Parâmetros gerais</div></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Nome do sistema</label><input value="Sistema Integrado Gov. PT"></div>
+        <div class="form-group"><label>Versão</label><input value="3.0.0" readonly></div>
+        <div class="form-group"><label>Email de contacto</label><input type="email" value="suporte@gov.pt"></div>
+        <div class="form-group"><label>Fuso horário</label><select><option>Europe/Lisbon (UTC+0/+1)</option></select></div>
+      </div>
+      <div class="form-actions"><button class="btn-submit">Guardar alterações</button></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Valores de multas (€)</div></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Excesso de velocidade</label><input type="number" value="150"></div>
+        <div class="form-group"><label>Semáforo vermelho</label><input type="number" value="300"></div>
+        <div class="form-group"><label>Estacionamento proibido</label><input type="number" value="60"></div>
+        <div class="form-group"><label>Uso do telemóvel</label><input type="number" value="120"></div>
+        <div class="form-group"><label>Sem cinto de segurança</label><input type="number" value="80"></div>
+        <div class="form-group"><label>Condução sob álcool</label><input type="number" value="500"></div>
+      </div>
+      <div class="form-actions"><button class="btn-submit">Guardar valores</button></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Base de dados Firebase</div></div>
+      <div class="alert alert-info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>Projeto: <strong>gov-portugal-22804</strong> · Região: europe-west1 · Plano: Spark (gratuito)</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:.5rem">
+        <div class="stat-card"><div class="stat-label">MULTAS</div><div class="stat-value">${DB.multas.length}</div></div>
+        <div class="stat-card"><div class="stat-label">MATRÍCULAS</div><div class="stat-value">${DB.matriculas.length}</div></div>
+        <div class="stat-card"><div class="stat-label">BILHETES</div><div class="stat-value">${DB.bilhetes.length}</div></div>
+        <div class="stat-card"><div class="stat-label">UTILIZADORES</div><div class="stat-value">${DB.utilizadores.length}</div></div>
+      </div>
+    </div>`;
+}
+
+// ── EMITIR MULTA (Polícia) ────────────────────────────────
+function renderEmitirMulta() {
+  return `
+    <div class="page-header"><h1>Emitir Nova Multa ${roleBadge()}</h1><p>Registo de infração de trânsito</p></div>
+    <div class="card">
+      <div class="form-grid">
+        <div class="form-group"><label>Matrícula *</label><input type="text" id="m_mat" placeholder="AA-00-BB"></div>
+        <div class="form-group"><label>Nome do condutor *</label><input type="text" id="m_con" placeholder="Nome completo"></div>
+        <div class="form-group"><label>Tipo de infração</label><select id="m_tipo"><option>Excesso de velocidade</option><option>Estacionamento proibido</option><option>Semáforo vermelho</option><option>Uso do telemóvel</option><option>Sem cinto de segurança</option><option>Condução sob álcool</option><option>Outra infração</option></select></div>
+        <div class="form-group"><label>Valor (€) *</label><input type="number" id="m_val" placeholder="150"></div>
+        <div class="form-group full"><label>Local da infração</label><input type="text" id="m_local" placeholder="Av. da Liberdade, Lisboa"></div>
+        <div class="form-group full"><label>Observações</label><textarea id="m_obs" placeholder="Notas adicionais..."></textarea></div>
+      </div>
+      <div id="m_alert"></div>
+      <div class="form-actions"><button class="btn-secondary" onclick="navigateTo('dashboard')">Cancelar</button><button class="btn-submit" id="m_btn" onclick="emitirMulta()">Emitir multa</button></div>
+    </div>`;
+}
+
+// ── CIDADÃO ──────────────────────────────────────────────
+function renderMeuBI() {
+  const bi = DB.bilhetes[0];
+  if (!bi) return `<div class="page-header"><h1>Bilhete de Identidade</h1></div><div class="card"><div class="empty-state">Nenhum documento encontrado. <button class="btn-sm btn-blue" onclick="navigateTo('novo_bi')">Pedir novo BI</button></div></div>`;
+  return `
+    <div class="page-header"><h1>O meu Bilhete de Identidade</h1></div>
+    <div class="card" style="max-width:460px">
+      <div class="doc-card">
+        <div class="doc-header">
+          <div class="doc-flag">🇵🇹</div>
+          <div><div class="doc-type-label">BILHETE DE IDENTIDADE</div><div class="doc-country">REPÚBLICA PORTUGUESA</div></div>
+        </div>
+        <div class="doc-body">
+          <div class="doc-photo-box">${bi.foto ? `<img src="${bi.foto}" alt="foto">` : `<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M3 21c0-4.418 4.03-8 9-8s9 3.582 9 8"/></svg>`}</div>
+          <div class="doc-info">
+            <div class="doc-field"><div class="doc-field-label">Nome completo</div><div class="doc-field-value">${bi.nome} ${bi.apelido}</div></div>
+            <div class="doc-field"><div class="doc-field-label">Idade</div><div class="doc-field-value">${bi.idade} anos</div></div>
+            <div class="doc-field"><div class="doc-field-label">Nacionalidade</div><div class="doc-field-value">${bi.nacionalidade}</div></div>
+            <div class="doc-field"><div class="doc-field-label">NIF</div><div class="doc-field-value">${bi.nif}</div></div>
+            <div class="doc-number">${bi.numDoc||bi.id.substring(0,10)}</div>
+          </div>
+        </div>
+        <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #edf2f7;font-size:11px;color:#7a95a8;display:flex;justify-content:space-between">
+          <span>Emissão: ${(bi.emissao||'').substring(0,10)}</span>
+          <span>Válido até: ${(bi.validade||'').substring(0,10)}</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderMinhasMultas() {
+  return `
+    <div class="page-header"><h1>As minhas multas</h1></div>
+    <div class="card">
+      ${DB.multas.length === 0 ? '<div class="empty-state">Nenhuma multa registada.</div>' : `
+      <table>
+        <thead><tr><th>Matrícula</th><th>Infração</th><th>Valor</th><th>Data</th><th>Estado</th><th></th></tr></thead>
+        <tbody>${DB.multas.slice().reverse().map(m=>`<tr>
+          <td style="font-family:monospace;font-weight:700;color:#2980b9">${m.matricula}</td>
+          <td>${m.tipo}</td><td><strong>€${m.valor}</strong></td>
+          <td style="color:#7a95a8;font-size:12px">${(m.data||'').substring(0,10)}</td>
+          <td><span class="status-pill s-${m.status}">${m.status}</span></td>
+          <td>${m.status==='pendente'?`<button class="btn-sm btn-success-sm" onclick="pagarMulta('${m.id}')">Pagar online</button>`:'—'}</td>
+        </tr>`).join('')}</tbody>
+      </table>`}
+    </div>`;
+}
+
+function renderMinhaMatricula() {
+  const m = DB.matriculas[0];
+  if (!m) return `<div class="page-header"><h1>Os meus veículos</h1></div><div class="card"><div class="empty-state">Nenhum veículo registado. <button class="btn-sm btn-blue" onclick="navigateTo('nova_matricula')">Registar veículo</button></div></div>`;
+  return `
+    <div class="page-header"><h1>Os meus veículos</h1></div>
+    <div class="card" style="max-width:400px">
+      <div style="text-align:center;padding:1rem 0">
+        <div style="font-size:36px;font-weight:900;font-family:monospace;color:#2980b9;letter-spacing:4px;background:#e8f4fd;padding:14px 24px;border-radius:12px;border:3px solid #2980b9;display:inline-block">${m.matricula}</div>
+      </div>
+      <div class="form-grid" style="margin-top:1rem">
+        <div class="form-group"><label>Proprietário</label><div style="font-weight:600;color:#1a3a5c;font-size:14px;padding:4px 0">${m.proprietario}</div></div>
+        <div class="form-group"><label>Veículo</label><div style="font-weight:600;color:#1a3a5c;font-size:14px;padding:4px 0">${m.marca} ${m.modelo} (${m.ano})</div></div>
+        <div class="form-group"><label>Cor</label><div style="font-weight:600;color:#1a3a5c;font-size:14px;padding:4px 0">${m.cor}</div></div>
+        <div class="form-group"><label>Estado</label><span class="status-pill s-ativo">ativo</span></div>
+      </div>
+    </div>`;
+}
+
+function renderNovoPedidoBI() {
+  return `
+    <div class="page-header"><h1>Pedir novo Bilhete de Identidade</h1><p>O pedido será analisado em até 10 dias úteis.</p></div>
+    <div class="card">
+      <div class="alert alert-info" style="margin-bottom:1.2rem"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>Após submissão, será notificado por email com o estado do pedido.</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Nome *</label><input type="text" id="bi_nome" placeholder="Nome"></div>
+        <div class="form-group"><label>Apelido *</label><input type="text" id="bi_apelido" placeholder="Apelido"></div>
+        <div class="form-group"><label>Idade *</label><input type="number" id="bi_idade" placeholder="25"></div>
+        <div class="form-group"><label>NIF *</label><input type="text" id="bi_nif" placeholder="123456789"></div>
+        <div class="form-group"><label>Motivo</label><select><option>Renovação</option><option>Perda</option><option>Roubo</option><option>Primeiro pedido</option></select></div>
+        <div class="form-group"><label>Nacionalidade</label><select id="bi_nac"><option>Portuguesa</option><option>Outra</option></select></div>
+        <div class="form-group full"><label>Morada</label><input type="text" id="bi_morada" placeholder="Rua, nº, Cidade"></div>
+        <div class="form-group full">
+          <label>Fotografia</label>
+          <div style="display:flex;align-items:flex-start;gap:14px">
+            <div>
+              <div id="photo_drop" class="photo-upload" style="width:110px;height:130px" onclick="document.getElementById('foto_input').click()">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/></svg>
+                <span style="font-size:11px;text-align:center">Carregar foto</span>
+              </div>
+              <img id="foto_preview" class="hidden photo-preview" alt="Foto">
+            </div>
+          </div>
+          <input type="file" id="foto_input" accept="image/*" style="display:none">
+        </div>
+      </div>
+      <div id="bi_alert"></div>
+      <div class="form-actions"><button class="btn-submit" id="bi_btn" onclick="emitirBI()">Submeter pedido</button></div>
+    </div>`;
+}
+
+function renderNovoPedidoMatricula() {
+  return `
+    <div class="page-header"><h1>Registar novo veículo</h1></div>
+    <div class="card">
+      <div class="form-grid">
+        <div class="form-group"><label>Matrícula *</label><input type="text" id="mat_m" placeholder="AB-12-CD"></div>
+        <div class="form-group"><label>NIF *</label><input type="text" id="mat_nif" placeholder="123456789"></div>
+        <div class="form-group"><label>Nome do proprietário *</label><input type="text" id="mat_prop" placeholder="Nome completo"></div>
+        <div class="form-group"><label>Marca *</label><input type="text" id="mat_marca" placeholder="Volkswagen"></div>
+        <div class="form-group"><label>Modelo</label><input type="text" id="mat_modelo" placeholder="Golf"></div>
+        <div class="form-group"><label>Ano</label><input type="number" id="mat_ano" placeholder="2024"></div>
+        <div class="form-group"><label>Cor</label><input type="text" id="mat_cor" placeholder="Azul"></div>
+        <div class="form-group"><label>Tipo</label><select id="mat_tipo"><option>Ligeiro de passageiros</option><option>Pesado de mercadorias</option><option>Motociclo</option></select></div>
+      </div>
+      <div id="mat_alert"></div>
+      <div class="form-actions"><button class="btn-submit" id="mat_btn" onclick="registarMatricula()">Registar veículo</button></div>
+    </div>`;
+}
+
+// ── INIT ─────────────────────────────────────────────────
+window.renderMeuBI = renderMeuBI;
+window.renderMinhasMultas = renderMinhasMultas;
+window.renderMinhaMatricula = renderMinhaMatricula;
+
+// Iniciar com ecrã de login
+setLoading(false);
+document.getElementById('loginScreen').classList.remove('hidden');
+</script>
+</body>
+</html>
